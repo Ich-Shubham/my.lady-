@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>For My Lady 💖</title>
+
+<style>
+body {
+  margin: 0;
+  background: linear-gradient(180deg, #ffb3c6, #ffe6eb);
+  font-family: "Comic Sans MS", cursive;
+  text-align: center;
+  color: #c9184a;
+}
+
+h2 { margin-top: 10px; }
+
+canvas {
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  margin-top: 10px;
+}
+
+#msg {
+  margin: 10px;
+  font-size: 18px;
+}
+
+#overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(255,182,193,0.96);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+#proposal {
+  position: relative;
+  width: 300px;
+  height: 200px;
+}
+
+#proposal button {
+  margin: 10px;
+  padding: 14px 30px;
+  font-size: 20px;
+  border-radius: 25px;
+  border: none;
+}
+
+#yesBtn {
+  background: #ff4d6d;
+  color: white;
+  transition: transform 0.2s;
+}
+
+#noBtn {
+  background: #999;
+  color: white;
+  position: absolute;
+}
+
+.confetti {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    45deg,
+    transparent,
+    transparent 10px,
+    rgba(255,0,0,0.2) 10px,
+    rgba(255,0,0,0.2) 20px
+  );
+}
+</style>
+</head>
+
+<body>
+
+<h2>💖 For My Lady 💖</h2>
+<canvas id="game" width="300" height="300"></canvas>
+<div id="msg">Tap the screen to collect the heart 💕</div>
+
+<div id="overlay">
+  <h2>My Lady… 💍❤️</h2>
+  <p>Will you be my Valentine?</p>
+  <div id="proposal">
+    <button id="yesBtn">YES 💖</button>
+    <button id="noBtn">NO 🙈</button>
+  </div>
+</div>
+
+<audio id="music" loop>
+  <source src="https://cdn.pixabay.com/download/audio/2022/10/25/audio_6c3fa9e7b1.mp3">
+</audio>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const overlay = document.getElementById("overlay");
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+const music = document.getElementById("music");
+
+const size = 20;
+let snake = [{ x: 140, y: 140 }];
+let food = spawn();
+let score = 0;
+let musicStarted = false;
+
+function spawn() {
+  return {
+    x: Math.floor(Math.random() * 15) * size,
+    y: Math.floor(Math.random() * 15) * size
+  };
+}
+
+function drawHeart(x, y) {
+  ctx.font = "18px serif";
+  ctx.fillText("❤️", x + 1, y + 17);
+}
+
+canvas.addEventListener("click", () => {
+  if (!musicStarted) {
+    music.play();
+    musicStarted = true;
+  }
+
+  // Move snake directly to the heart
+  snake.unshift({ ...food });
+  food = spawn();
+  score++;
+
+  if (score === 6) overlay.style.display = "flex";
+});
+
+function game() {
+  ctx.clearRect(0, 0, 300, 300);
+  snake.forEach(s => drawHeart(s.x, s.y));
+  drawHeart(food.x, food.y);
+}
+
+setInterval(game, 200);
+
+// NO button runs away
+function moveNo() {
+  noBtn.style.top = Math.random() * 140 + "px";
+  noBtn.style.left = Math.random() * 180 + "px";
+  yesBtn.style.transform = "scale(1.15)";
+}
+
+noBtn.addEventListener("mouseenter", moveNo);
+noBtn.addEventListener("click", moveNo);
+
+// YES button celebration
+yesBtn.onclick = () => {
+  overlay.innerHTML = "<h2>🎉 Pleasure, My Lady 💖 🎉</h2>";
+  document.body.appendChild(
+    Object.assign(document.createElement("div"), { className: "confetti" })
+  );
+};
+</script>
+
+</body>
+</html>
